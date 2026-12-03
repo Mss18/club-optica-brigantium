@@ -32,10 +32,20 @@
     const estados = JSON.parse(document.getElementById("datos-estado").textContent);
     const beneficios = JSON.parse(document.getElementById("datos-beneficio").textContent);
 
-    // Rosco: reparto de cupones por estado
+    // Colores por estado, con el azul de la marca para los activos
+    const colores = {Activo: "#0a3d91", Canjeado: "#198754", Caducado: "#6c757d"};
+
+    // Rosco: reparto de cupones por estado (aspectRatio mayor = gráfico más bajo)
     new Chart(document.getElementById("grafico-estado"), {
       type: "doughnut",
-      data: {labels: estados.etiquetas, datasets: [{data: estados.valores}]},
+      data: {
+        labels: estados.etiquetas,
+        datasets: [{
+          data: estados.valores,
+          backgroundColor: estados.etiquetas.map((e) => colores[e]),
+        }],
+      },
+      options: {aspectRatio: 1.6},
     });
 
     // Barras: cupones pedidos por cada beneficio (solo enteros en el eje Y)
@@ -43,9 +53,10 @@
       type: "bar",
       data: {
         labels: beneficios.etiquetas,
-        datasets: [{label: "Cupones", data: beneficios.valores}],
+        datasets: [{label: "Cupones", data: beneficios.valores, backgroundColor: "#0a3d91"}],
       },
       options: {
+        aspectRatio: 1.6,
         plugins: {legend: {display: false}},
         scales: {y: {beginAtZero: true, ticks: {precision: 0}}},
       },
