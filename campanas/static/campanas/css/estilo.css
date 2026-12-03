@@ -1,4 +1,4 @@
-/* Fondo gris muy claro para que las tarjetas blancas destaquen */
+/* Fondo gris claro para que las tarjetas blancas destaquen */
 body {
   background-color: #f6f8fa;
 }
@@ -39,4 +39,13 @@ form ul {
   --bs-btn-hover-border-color: var(--azul-marca);
   --bs-btn-active-bg: var(--azul-marca);
   --bs-btn-active-border-color: var(--azul-marca);
+}
+
+/* Errores de los formularios */
+.errorlist {
+  color: #dc3545;
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
 }
