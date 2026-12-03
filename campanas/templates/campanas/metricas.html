@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block titulo %}Métricas{% endblock %}
+
+{% block contenido %}
+  <h1 class="h3 mb-4">Métricas del club</h1>
+  <div class="row g-4">
+    <div class="col-md-5">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h6">Cupones por estado</h2>
+          <canvas id="grafico-estado"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h6">Cupones pedidos por beneficio</h2>
+          <canvas id="grafico-beneficio"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# json_script deja los datos en el HTML de forma segura para leerlos desde JS #}
+  {{ estados|json_script:"datos-estado" }}
+  {{ beneficios|json_script:"datos-beneficio" }}
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>
+    const estados = JSON.parse(document.getElementById("datos-estado").textContent);
+    const beneficios = JSON.parse(document.getElementById("datos-beneficio").textContent);
+
+    // Rosco: reparto de cupones por estado
+    new Chart(document.getElementById("grafico-estado"), {
+      type: "doughnut",
+      data: {labels: estados.etiquetas, datasets: [{data: estados.valores}]},
+    });
+
+    // Barras: cupones pedidos por cada beneficio (solo enteros en el eje Y)
+    new Chart(document.getElementById("grafico-beneficio"), {
+      type: "bar",
+      data: {
+        labels: beneficios.etiquetas,
+        datasets: [{label: "Cupones", data: beneficios.valores}],
+      },
+      options: {
+        plugins: {legend: {display: false}},
+        scales: {y: {beginAtZero: true, ticks: {precision: 0}}},
+      },
+    });
+  </script>
+{% endblock %}

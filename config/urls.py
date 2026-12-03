@@ -1,29 +1,20 @@
-"""
-URL configuration for config project.
+"""Rutas principales del proyecto.
 
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+Las vistas de la tienda (campañas, cupones, canje, métricas) se enlazan aquí;
+las de usuarios (registro, login, baja...) viven en cuentas/urls.py.
 """
+
 from django.contrib import admin
 from django.urls import include, path
 
 from campanas import views
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
     path("cuentas/", include("cuentas.urls")),
     path("", views.inicio, name="inicio"),
     path("cupon/pedir/<int:beneficio_id>/", views.pedir_cupon, name="pedir_cupon"),
     path("mis-cupones/", views.mis_cupones, name="mis_cupones"),
     path("canjear/", views.canjear, name="canjear"),
+    path("metricas/", views.metricas, name="metricas"),
 ]

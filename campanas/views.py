@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -26,7 +27,8 @@ def inicio(request):
 
 
 @login_required
-@require_POST  # pedir un cupón cambia datos, así que solo se acepta por POST (con CSRF)
+# Pedir un cupón cambia datos, así que solo se acepta por POST (con CSRF)
+@require_POST
 def pedir_cupon(request, beneficio_id):
     """Crea un cupón para el cliente logueado si cumple las condiciones."""
     # Las comprobaciones se hacen aquí, en el servidor: ocultar el botón en la
@@ -66,6 +68,14 @@ def mis_cupones(request):
 def es_dependiente(usuario):
     """Dice si el usuario pertenece al grupo Dependiente (se usa como permiso)."""
     return usuario.groups.filter(name="Dependiente").exists()
+
+
+def es_administrador(usuario):
+    """Administrador = superusuario o miembro del grupo Administrador."""
+    return (
+        usuario.is_superuser
+        or usuario.groups.filter(name="Administrador").exists()
+    )
 
 
 @login_required
@@ -130,3 +140,28 @@ def canjear(request):
                 request.user.username,
             )
     return render(request, "campanas/canjear.html")
+
+
+@login_required
+@user_passes_test(es_administrador)  # el permiso se comprueba en el servidor
+def metricas(request):
+    """Estadísticas del club para el administrador (dos gráficos)."""
+    # GROUP BY en la base de datos: una fila por estado / por beneficio
+    por_estado = Cupon.objects.values("estado").annotate(total=Count("id"))
+    por_beneficio = (
+        Cupon.objects.values("beneficio__titulo")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+    nombres_estado = dict(Cupon.ESTADOS)  # {"activo": "Activo", ...}
+    contexto = {
+        "estados": {
+            "etiquetas": [nombres_estado[f["estado"]] for f in por_estado],
+            "valores": [f["total"] for f in por_estado],
+        },
+        "beneficios": {
+            "etiquetas": [f["beneficio__titulo"] for f in por_beneficio],
+            "valores": [f["total"] for f in por_beneficio],
+        },
+    }
+    return render(request, "campanas/metricas.html", contexto)
