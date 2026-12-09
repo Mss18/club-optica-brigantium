@@ -26,7 +26,7 @@ class LoginForm(EstiloBootstrapMixin, AuthenticationForm):
 
     # Sustituye los textos por defecto de Django (que tratan de usted)
     # por otros que tutean, como el resto de la web. 
-    error_messages = {  # noqa: RUF012
+    error_messages = {
         "invalid_login": (
             "Usuario o contraseña incorrectos. "
             "Ambos campos distinguen mayúsculas y minúsculas."

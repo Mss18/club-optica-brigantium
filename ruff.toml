@@ -1,0 +1,7 @@
+# Configuración de Ruff. Se excluye lo que genera Django solo y la plantilla
+# de ajustes, y se ignora una regla que no encaja con el admin de Django.
+extend-exclude = ["*/migrations/*", "config/local_settings.example.py"]
+
+[lint]
+extend-select = ["I", "RUF", "N"]
+ignore = ["RUF012", "RUF005"]
