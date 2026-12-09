@@ -24,6 +24,16 @@ class LoginForm(EstiloBootstrapMixin, AuthenticationForm):
     """Formulario de entrada con el estilo de la web.
     El mixin va primero para que su __init__ se ejecute antes que el de Django."""
 
+    # Sustituye los textos por defecto de Django (que tratan de usted)
+    # por otros que tutean, como el resto de la web. 
+    error_messages = {  # noqa: RUF012
+        "invalid_login": (
+            "Usuario o contraseña incorrectos. "
+            "Ambos campos distinguen mayúsculas y minúsculas."
+        ),
+        "inactive": "Esta cuenta está desactivada.",
+    }
+
 
 class RegistroForm(EstiloBootstrapMixin, UserCreationForm):
     """Registro de clientes. UserCreationForm ya valida las contraseñas y las
